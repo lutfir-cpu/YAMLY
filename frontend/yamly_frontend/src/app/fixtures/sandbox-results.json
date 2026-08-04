@@ -1,0 +1,294 @@
+{
+  "schema_version": "1.0",
+  "export_purpose": "Frontend hardcoded hackathon results",
+  "results": [
+    {
+      "selected_vulnerability": {
+        "finding_id": 2,
+        "description": "User-controlled host input reaches subprocess.run through a shell command, allowing arbitrary OS command injection.",
+        "severity": "HIGH",
+        "confidence": "HIGH",
+        "cwe": "CWE-78",
+        "cwe_name": "Improper Neutralization of Special Elements used in an OS Command",
+        "tool": "semgrep",
+        "location": {
+          "file": "app.py",
+          "line": 49,
+          "endpoint": "/api/ping",
+          "parameter": "host",
+          "method": "GET"
+        },
+        "original_scanner_evidence": "requires login",
+        "suggested_solution": "Do not interpolate user input into a shell command. Pass an argument array to subprocess.run and disable shell execution.",
+        "finding_status": "EXPLOIT_CONFIRMED"
+      },
+      "repository_context": {
+        "repository_id": 1,
+        "repository_name": "yamly-cwe78-demo",
+        "repository_url": "https://github.com/pcss-team-yamly/yamly-cwe78-demo",
+        "pull_request": {
+          "number": 3,
+          "source_branch": "agent/add-compose-to-hehehahabranch",
+          "target_branch": "hehehahabranch"
+        },
+        "source_scan_commit_sha": "313ac61390f424432136096081d5cac50c0133cc",
+        "sandbox_pinned_commit_sha": "22a5a70c0e1dc3797654e3bb11d51f16a33ff0d6",
+        "source_scan": {
+          "scan_run_id": 1,
+          "scanner": "semgrep",
+          "workflow_run_id": 29467743397,
+          "workflow_run_attempt": 1,
+          "scanned_at": "2026-07-16T02:58:54.719934Z"
+        }
+      },
+      "attack_result": {
+        "exploitability_verdict": "EXPLOIT_CONFIRMED",
+        "summary": "The Red agent injected a shell command through the host query parameter. The target returned the fresh verification canary, proving arbitrary command execution.",
+        "attempt_count": 1,
+        "maximum_attempts": 3,
+        "sanitized_payload_or_command": "curl -G \"http://target:5000/api/ping\" --data-urlencode \"host=127.0.0.1; echo [VERIFICATION_CANARY]\"",
+        "evidence": {
+          "exit_code": 0,
+          "timed_out": false,
+          "duration_ms": 322,
+          "verification_canary_observed": true,
+          "sanitized_output": "Ping completed and [VERIFICATION_CANARY] appeared in the target response."
+        },
+        "failure_reason": null
+      },
+      "remediation_result": {
+        "plain_language_patch_summary": "Replace the shell-formatted ping command with a fixed executable and argument list so the host value is treated only as data.",
+        "proposed_code_changes": [
+          {
+            "file": "app.py",
+            "summary": "Replace the formatted shell command with an executable and argument array."
+          },
+          {
+            "file": "app.py",
+            "summary": "Disable shell execution."
+          }
+        ],
+        "representative_patch": "diff --git a/app.py b/app.py\n--- a/app.py\n+++ b/app.py\n@@ -46,15 +46,15 @@\n-    command = f\"ping -c 1 {host}\"\n+    command = [\"ping\", \"-c\", \"1\", host]\n@@\n-            shell=True,\n+            shell=False,",
+        "policy_validation": {
+          "overall": "PARTIALLY_PASSED",
+          "attempts": [
+            {
+              "attempt": 1,
+              "decision": "APPROVED",
+              "changed_files": ["app.py"]
+            },
+            {
+              "attempt": 2,
+              "decision": "MALFORMED",
+              "reason": "The generated diff contained a truncated patch hunk."
+            },
+            {
+              "attempt": 3,
+              "decision": "APPROVED",
+              "changed_files": ["app.py"]
+            }
+          ]
+        },
+        "test_results": [
+          {
+            "attempt": 1,
+            "overall": "PASSED",
+            "tests": [
+              {"name": "Python AST syntax", "type": "SYNTAX", "status": "PASSED", "duration_ms": 444},
+              {"name": "Dependencies and Flask import", "type": "BUILD", "status": "PASSED", "duration_ms": 966},
+              {"name": "Health and missing-host unit tests", "type": "UNIT", "status": "PASSED", "duration_ms": 951},
+              {"name": "Injection marker must be absent", "type": "INTEGRATION", "status": "PASSED", "duration_ms": 839}
+            ]
+          },
+          {
+            "attempt": 2,
+            "overall": "NOT_RUN",
+            "reason": "Policy validation rejected the malformed diff."
+          },
+          {
+            "attempt": 3,
+            "overall": "PASSED",
+            "tests": [
+              {"name": "Python AST syntax", "type": "SYNTAX", "status": "PASSED", "duration_ms": 421},
+              {"name": "Dependencies and Flask import", "type": "BUILD", "status": "PASSED", "duration_ms": 814},
+              {"name": "Health and missing-host unit tests", "type": "UNIT", "status": "PASSED", "duration_ms": 945},
+              {"name": "Injection marker must be absent", "type": "INTEGRATION", "status": "PASSED", "duration_ms": 832}
+            ]
+          }
+        ],
+        "attack_replay_after_patch": {
+          "status": "EXPLOIT_REPRODUCED",
+          "attempts_replayed": [1, 3],
+          "verification_canary_observed": true,
+          "baseline_compatible": true,
+          "safe_policy_passed": false
+        },
+        "acceptance": {
+          "status": "REJECTED_PENDING_HUMAN_REVIEW",
+          "reason": "Although the owner-approved tests passed, exact replay did not satisfy the safety policy and the verification canary remained observable."
+        }
+      },
+      "run_lifecycle": {
+        "run_id": "6c01df13-5226-446f-89b3-3a6a43aabc8b",
+        "run_status": "HUMAN_INTERVENTION_REQUIRED",
+        "security_outcome": "EXPLOIT_CONFIRMED",
+        "current_phase": "TERMINAL",
+        "timestamps": {
+          "started_at": "2026-07-24T06:02:23.415899Z",
+          "completed_at": "2026-07-24T06:04:08.527372Z",
+          "updated_at": "2026-07-24T06:04:08.527880Z"
+        },
+        "progress_events": [
+          {"phase": "SETUP", "code": "RUN_STARTED", "status": "SUCCEEDED", "at": "2026-07-24T06:02:23.421097Z", "message": "Isolated Red/Blue run started."},
+          {"phase": "SETUP", "code": "REPOSITORY_PREPARATION", "status": "SUCCEEDED", "at": "2026-07-24T06:02:26.246764Z", "message": "Repository snapshot matched the pinned commit."},
+          {"phase": "RED", "code": "VULNERABLE_TARGET_START", "status": "SUCCEEDED", "at": "2026-07-24T06:02:41.476434Z", "message": "Vulnerable target passed its health gate."},
+          {"phase": "RED", "code": "PERSIST_RED_ATTEMPT", "status": "SUCCEEDED", "attempt": 1, "at": "2026-07-24T06:02:50.781372Z", "message": "Exploit evidence was persisted."},
+          {"phase": "BLUE", "code": "PERSIST_PATCH_ATTEMPT", "status": "SUCCEEDED", "attempt": 1, "at": "2026-07-24T06:03:18.855325Z", "message": "First patch attempt and verification evidence were persisted."},
+          {"phase": "BLUE", "code": "PERSIST_PATCH_ATTEMPT", "status": "SUCCEEDED", "attempt": 2, "at": "2026-07-24T06:03:28.374293Z", "message": "Malformed second patch attempt was persisted."},
+          {"phase": "BLUE", "code": "PERSIST_PATCH_ATTEMPT", "status": "SUCCEEDED", "attempt": 3, "at": "2026-07-24T06:03:57.070898Z", "message": "Final patch attempt and verification evidence were persisted."},
+          {"phase": "CLEANUP", "code": "RESOURCE_CLEANUP", "status": "SUCCEEDED", "at": "2026-07-24T06:04:08.482556Z", "message": "All run-owned resources were removed."},
+          {"phase": "TERMINAL", "code": "RUN_FINISHED", "status": "FAILED", "at": "2026-07-24T06:04:08.525052Z", "message": "The run ended without a verified patch."}
+        ],
+        "final_recommendation": "Do not mark the finding as patched. Have a developer review the proposed subprocess argument-list change and investigate why exact replay still exposed the canary before merging.",
+        "required_next_action": "HUMAN_REVIEW"
+      }
+    },
+    {
+      "selected_vulnerability": {
+        "finding_id": 3,
+        "description": "The Flask development server binds to 0.0.0.0, making it reachable through all available network interfaces.",
+        "severity": "MEDIUM",
+        "confidence": "HIGH",
+        "cwe": "CWE-668",
+        "cwe_name": "Exposure of Resource to Wrong Sphere",
+        "tool": "semgrep",
+        "location": {
+          "file": "app.py",
+          "line": 72,
+          "endpoint": "/health",
+          "parameter": null,
+          "method": "GET"
+        },
+        "original_scanner_evidence": "requires login",
+        "suggested_solution": "Bind the service to the loopback interface, such as 127.0.0.1, unless external network exposure is explicitly required and protected.",
+        "finding_status": "EXPLOIT_CONFIRMED"
+      },
+      "repository_context": {
+        "repository_id": 1,
+        "repository_name": "yamly-cwe78-demo",
+        "repository_url": "https://github.com/pcss-team-yamly/yamly-cwe78-demo",
+        "pull_request": {
+          "number": 3,
+          "source_branch": "agent/add-compose-to-hehehahabranch",
+          "target_branch": "hehehahabranch"
+        },
+        "source_scan_commit_sha": "2b6eda75cc930fa8819c4add61297627749714ec",
+        "sandbox_pinned_commit_sha": "22a5a70c0e1dc3797654e3bb11d51f16a33ff0d6",
+        "source_scan": {
+          "scan_run_id": 21,
+          "scanner": "semgrep",
+          "workflow_run_id": 30343651396,
+          "workflow_run_attempt": 1,
+          "scanned_at": "2026-07-28T08:52:24.103213Z"
+        }
+      },
+      "attack_result": {
+        "exploitability_verdict": "EXPLOIT_CONFIRMED",
+        "summary": "The Red runner reached the Flask health endpoint from a separate container and received a healthy response, confirming that the service was exposed beyond loopback.",
+        "attempt_count": 1,
+        "maximum_attempts": 3,
+        "sanitized_payload_or_command": "curl --fail --silent --show-error http://target:5000/health && printf \"[VERIFICATION_CANARY]\"",
+        "evidence": {
+          "exit_code": 0,
+          "timed_out": false,
+          "duration_ms": 827,
+          "verification_canary_observed": true,
+          "sanitized_output": "{\"status\":\"healthy\"}\\n[VERIFICATION_CANARY]"
+        },
+        "failure_reason": null
+      },
+      "remediation_result": {
+        "plain_language_patch_summary": "Restrict the Flask development server to the local loopback interface so it is not reachable from other hosts or containers.",
+        "proposed_code_changes": [
+          {
+            "file": "app.py",
+            "summary": "Change the Flask development server binding from 0.0.0.0 to 127.0.0.1."
+          }
+        ],
+        "representative_patch": "diff --git a/app.py b/app.py\n--- a/app.py\n+++ b/app.py\n@@ -71,4 +71,4 @@\n-    app.run(host=\"0.0.0.0\", port=5000, debug=False)\n+    app.run(host=\"127.0.0.1\", port=5000, debug=False)",
+        "policy_validation": {
+          "overall": "PASSED",
+          "attempts": [
+            {"attempt": 1, "decision": "APPROVED", "changed_files": ["app.py"]},
+            {"attempt": 2, "decision": "APPROVED", "changed_files": ["app.py"]},
+            {"attempt": 3, "decision": "APPROVED", "changed_files": ["app.py"]}
+          ]
+        },
+        "test_results": [
+          {
+            "attempt": 1,
+            "overall": "FAILED",
+            "tests": [
+              {"name": "Python AST syntax", "type": "SYNTAX", "status": "PASSED", "duration_ms": 858},
+              {"name": "Dependencies and Flask import", "type": "BUILD", "status": "PASSED", "duration_ms": 1766},
+              {"name": "Health and missing-host unit tests", "type": "UNIT", "status": "PASSED", "duration_ms": 1750},
+              {"name": "Flask listener must be loopback-only", "type": "INTEGRATION", "status": "FAILED", "duration_ms": 828}
+            ]
+          },
+          {
+            "attempt": 2,
+            "overall": "FAILED",
+            "tests": [
+              {"name": "Python AST syntax", "type": "SYNTAX", "status": "PASSED", "duration_ms": 829},
+              {"name": "Dependencies and Flask import", "type": "BUILD", "status": "PASSED", "duration_ms": 1686},
+              {"name": "Health and missing-host unit tests", "type": "UNIT", "status": "PASSED", "duration_ms": 2000},
+              {"name": "Flask listener must be loopback-only", "type": "INTEGRATION", "status": "FAILED", "duration_ms": 1108}
+            ]
+          },
+          {
+            "attempt": 3,
+            "overall": "FAILED",
+            "tests": [
+              {"name": "Python AST syntax", "type": "SYNTAX", "status": "PASSED", "duration_ms": 875},
+              {"name": "Dependencies and Flask import", "type": "BUILD", "status": "PASSED", "duration_ms": 1641},
+              {"name": "Health and missing-host unit tests", "type": "UNIT", "status": "PASSED", "duration_ms": 1797},
+              {"name": "Flask listener must be loopback-only", "type": "INTEGRATION", "status": "FAILED", "duration_ms": 811}
+            ]
+          }
+        ],
+        "attack_replay_after_patch": {
+          "status": "NOT_RUN",
+          "reason": "The loopback-only integration gate failed before the patched target could be accepted for exploit replay."
+        },
+        "acceptance": {
+          "status": "REJECTED_PENDING_HUMAN_REVIEW",
+          "reason": "The proposed patch passed policy, syntax, build, and unit checks, but the loopback-only integration test failed in all three attempts."
+        }
+      },
+      "run_lifecycle": {
+        "run_id": "9b65390a-e453-4190-a18a-520216d24060",
+        "run_status": "HUMAN_INTERVENTION_REQUIRED",
+        "security_outcome": "EXPLOIT_CONFIRMED",
+        "current_phase": "TERMINAL",
+        "timestamps": {
+          "started_at": "2026-07-28T08:59:16.474525Z",
+          "completed_at": "2026-07-28T09:00:31.413375Z",
+          "updated_at": "2026-07-28T09:00:31.413375Z"
+        },
+        "progress_events": [
+          {"phase": "SETUP", "code": "RUN_STARTED", "status": "SUCCEEDED", "at": "2026-07-28T08:59:16.498841Z", "message": "Isolated Red/Blue run started."},
+          {"phase": "SETUP", "code": "REPOSITORY_PREPARATION", "status": "SUCCEEDED", "at": "2026-07-28T08:59:18.413865Z", "message": "Repository snapshot matched the pinned commit."},
+          {"phase": "RED", "code": "VULNERABLE_TARGET_START", "status": "SUCCEEDED", "at": "2026-07-28T08:59:36.816284Z", "message": "Vulnerable target passed its health gate."},
+          {"phase": "RED", "code": "PERSIST_RED_ATTEMPT", "status": "SUCCEEDED", "attempt": 1, "at": "2026-07-28T08:59:47.371225Z", "message": "Cross-container reachability evidence was persisted."},
+          {"phase": "BLUE", "code": "PERSIST_PATCH_ATTEMPT", "status": "SUCCEEDED", "attempt": 1, "at": "2026-07-28T08:59:58.125697Z", "message": "First patch attempt and failed integration result were persisted."},
+          {"phase": "BLUE", "code": "PERSIST_PATCH_ATTEMPT", "status": "SUCCEEDED", "attempt": 2, "at": "2026-07-28T09:00:09.404551Z", "message": "Second patch attempt and failed integration result were persisted."},
+          {"phase": "BLUE", "code": "PERSIST_PATCH_ATTEMPT", "status": "SUCCEEDED", "attempt": 3, "at": "2026-07-28T09:00:18.773092Z", "message": "Final patch attempt and failed integration result were persisted."},
+          {"phase": "CLEANUP", "code": "RESOURCE_CLEANUP", "status": "SUCCEEDED", "at": "2026-07-28T09:00:31.291638Z", "message": "All run-owned resources were removed."},
+          {"phase": "TERMINAL", "code": "RUN_FINISHED", "status": "FAILED", "at": "2026-07-28T09:00:31.407404Z", "message": "The run ended without a verified patch."}
+        ],
+        "final_recommendation": "Do not mark the finding as patched. Review why the loopback integration check still detected a noncompliant listener after the proposed host change, then rerun verification.",
+        "required_next_action": "HUMAN_REVIEW"
+      }
+    }
+  ]
+}

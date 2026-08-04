@@ -1,0 +1,11 @@
+{
+  "name": "yamly-frontend-root",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "npm --prefix yamly_frontend run dev -- --host 127.0.0.1 --port 5173",
+    "build": "npm --prefix yamly_frontend run build",
+    "preview": "npm --prefix yamly_frontend run preview -- --host 127.0.0.1 --port 4173"
+  }
+}
